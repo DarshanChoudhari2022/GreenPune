@@ -1,6 +1,6 @@
 import { pageMetadata } from "@/lib/site-metadata";
 import Link from "next/link";
-import { mobileHref, mobileLabel, whatsappHref } from "@/lib/contact";
+import { whatsappHref } from "@/lib/contact";
 
 export const metadata = pageMetadata(
   "/privacy",
@@ -144,7 +144,7 @@ export default function PrivacyPage() {
             <div style={{ fontSize: "14px", lineHeight: "1.8", color: "#444" }}>
               <div><strong>Initiative:</strong> GreenPune Citizen Greening Initiative</div>
               <div><strong>Lead Coordinator:</strong> Mayank Goher</div>
-              <div><strong>Mobile:</strong> <a className="archive-link" href={mobileHref}>{mobileLabel}</a></div>
+              <div><strong>Mobile:</strong> <a className="archive-link" href="tel:+919623130157">+91 96231 30157</a></div>
               <div><a className="archive-link" href={whatsappHref()}>Message on WhatsApp</a></div>
               <div><strong>Technology Partner:</strong> <a href="https://www.bracketdex.com/" target="_blank" rel="noopener noreferrer" style={{ color: "var(--leaf-dark, #529624)", textDecoration: "underline" }}>BracketDex Technologies</a></div>
               <div><strong>Operating Area:</strong> Pune Municipal Corporation (PMC), Maharashtra, India</div>
