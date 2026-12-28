@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
+import { mobileHref, mobileLabel, whatsappHref } from "@/lib/contact";
 import { content, type Language } from "@/lib/site-content";
 
 export function PublicFooter() {
@@ -43,9 +44,8 @@ export function FooterSection({ lang = "en" }: { lang?: Language }) {
           <div className="footer-contact">
             <h2>{marathi ? "संपर्क" : "Contact"}</h2>
             <ul>
-              <li><a href="tel:+918605589062"><Phone aria-hidden="true" />{marathi ? "फोन" : "Call"} <bdi>+91 86055 89062</bdi></a></li>
-              <li><a href="https://wa.me/919623130157"><MessageCircle aria-hidden="true" />WhatsApp <bdi>+91 96231 30157</bdi></a></li>
-              <li><a href="mailto:hello@greenpune.in"><Mail aria-hidden="true" />hello@greenpune.in</a></li>
+              <li><a href={mobileHref}><Phone aria-hidden="true" />{marathi ? "फोन" : "Call"} <bdi>{mobileLabel}</bdi></a></li>
+              <li><a href={whatsappHref()}><MessageCircle aria-hidden="true" />{marathi ? "WhatsApp वर संदेश पाठवा" : "Message on WhatsApp"}</a></li>
             </ul>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { pageMetadata } from "@/lib/site-metadata";
 import Link from "next/link";
+import { mobileHref, mobileLabel, whatsappHref } from "@/lib/contact";
 
 export const metadata = pageMetadata(
   "/faq",
@@ -46,7 +47,7 @@ const faqs = [
   {
     question: "Can our housing society or corporate group organize a drive together?",
     answer:
-      "Yes. We collaborate with housing societies, schools, and companies for ward-level drives and CSR initiatives with GPS tracking and survival reporting. Reach out via csr@greenpune.in or WhatsApp at +91 9623130157."
+      "Yes. We collaborate with housing societies, schools, and companies for ward-level drives and CSR initiatives with GPS tracking and survival reporting. Reach out using the WhatsApp link below."
   }
 ];
 
@@ -186,11 +187,11 @@ export default function FAQPage() {
             Have a question not answered here?
           </h2>
           <p style={{ fontSize: "14px", color: "var(--muted, #5a7055)", marginBottom: "20px" }}>
-            Call our organizing team at <a className="archive-link" href="tel:+918605589062">+91 86055 89062</a> or reach us on WhatsApp.
+            Call our organizing team at <a className="archive-link" href={mobileHref}>{mobileLabel}</a> or reach us on WhatsApp.
           </p>
           <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
             <a
-              href="https://wa.me/919623130157?text=Hi%20Mayank,%20I%20have%20a%20question%20about%20GreenPune"
+              href={whatsappHref("Hi, I have a question about GreenPune.")}
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -206,7 +207,7 @@ export default function FAQPage() {
                 gap: "8px"
               }}
             >
-              💬 WhatsApp: +91 9623130157
+              Message on WhatsApp
             </a>
             <Link
               href="/register"

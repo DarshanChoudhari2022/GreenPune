@@ -4,7 +4,7 @@ Updated 28 December 2026.
 
 ## Implemented
 
-- The custom 404 links back to the main pages. The footer includes the GreenPune mobile number, WhatsApp, email, and public navigation.
+- The custom 404 links back to the main pages. The footer includes the GreenPune mobile number, WhatsApp, and public navigation.
 - The homepage, About, Register, FAQ, Privacy, Events, Gallery, Proof of Funds, and confirmation page each have a title, description, canonical URL, and social metadata. The generated share image is 1200 x 630.
 - The sitemap lists the eight indexable pages. The confirmation and admin pages are noindex and are not listed in the sitemap. Robots points to the sitemap.
 - The registration API validates input, discards honeypot submissions, and rate-limits requests. The form advances after a successful save. Web3Forms, when configured, sends an optional notification; the saved registration is the authoritative record.

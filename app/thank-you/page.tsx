@@ -1,5 +1,6 @@
 import { pageMetadata } from "@/lib/site-metadata";
 import Link from "next/link";
+import { mobileHref, mobileLabel, whatsappHref } from "@/lib/contact";
 
 export const metadata = pageMetadata(
   "/thank-you",
@@ -118,7 +119,7 @@ export default function ThankYouPage() {
           gap: "12px"
         }}>
           <a
-            href="https://wa.me/919623130157?text=Hi%20Mayank,%20I%20have%20registered%20for%20the%20GreenPune%20Tree%20Plantation%20Drive!"
+            href={whatsappHref("Hi, I have registered for the GreenPune Tree Plantation Drive.")}
             target="_blank"
             rel="noopener noreferrer"
             style={{
@@ -135,7 +136,7 @@ export default function ThankYouPage() {
               gap: "8px"
             }}
           >
-            <span>💬</span> Join WhatsApp Volunteer Community
+            Message GreenPune on WhatsApp
           </a>
 
           <div style={{
@@ -183,7 +184,7 @@ export default function ThankYouPage() {
           fontSize: "12px",
           color: "var(--muted, #5a7055)"
         }}>
-          Questions? Contact drive coordinator Mayank Goher: <a href="tel:+919623130157" style={{ color: "var(--leaf-dark, #529624)", fontWeight: 700 }}>+91 9623130157</a>
+          Questions? Call GreenPune at <a href={mobileHref} style={{ color: "var(--leaf-dark, #529624)", fontWeight: 700 }}>{mobileLabel}</a>
         </p>
       </div>
     </main>

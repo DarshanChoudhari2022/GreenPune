@@ -9,22 +9,20 @@ import styles from "./funds.module.css";
 const copy = {
   en: {
     title: "Proof of Funds", intro: "Contributions, expenses and in-kind support for GreenPune.",
-    allYears: "All years", allNames: "All partners", partners: "Supported by",
+    allYears: "All years", allNames: "All partners", topDonor: "Top Donor",
     all: "All records", in_kind: "In-kind support", contribution: "Contributions", expense: "Expenses",
     completed: "Completed", planned: "Planned", status: "Activity overview", records: "Records",
     cash: "Cash received", spent: "Total spent", balance: "Net cash flow", value: "Reported in-kind value",
-    kindNote: "Goods and services are recorded separately from cash.",
     planNote: "Planned items are excluded from financial totals.",
     proof: "View proof", details: "Financial records", empty: "No records match these filters.",
     error: "Records are temporarily unavailable. Please try again later."
   },
   mr: {
     title: "निधीचा हिशोब", intro: "ग्रीनपुणेसाठी मिळालेल्या देणग्या, खर्च आणि वस्तुरूप मदत.",
-    allYears: "सर्व वर्षे", allNames: "सर्व सहकारी", partners: "सहयोग",
+    allYears: "सर्व वर्षे", allNames: "सर्व सहकारी", topDonor: "प्रमुख देणगीदार",
     all: "सर्व नोंदी", in_kind: "वस्तुरूप मदत", contribution: "देणग्या", expense: "खर्च",
     completed: "पूर्ण", planned: "नियोजित", status: "नोंदींचा आढावा", records: "नोंदी",
     cash: "प्राप्त निधी", spent: "एकूण खर्च", balance: "निव्वळ रक्कम", value: "नोंदवलेल्या वस्तुरूप मदतीचे मूल्य",
-    kindNote: "वस्तू आणि सेवांची नोंद रोख रकमेपासून वेगळी केली जाते.",
     planNote: "नियोजित नोंदींचा आर्थिक हिशोबात समावेश नाही.",
     proof: "पुरावा पहा", details: "आर्थिक नोंदी", empty: "या निवडीनुसार नोंदी नाहीत.",
     error: "नोंदी सध्या उपलब्ध नाहीत. कृपया नंतर पुन्हा प्रयत्न करा."
@@ -39,14 +37,13 @@ function Sponsor({ name }: { name: string }) {
     : <span>{name}</span>;
 }
 
-function Overview({ items, lang }: { items: FundRecord[]; lang: Language }) {
+function Overview({ items, lang, showTopDonor }: { items: FundRecord[]; lang: Language; showTopDonor: boolean }) {
   const t = copy[lang];
   const money = (amount: number) => formatMoney(amount, lang === "mr");
   const { planned, received, spent, balance, inKind, knownValue, valued } = summarizeFunds(items);
   const completed = items.length - planned;
-  const sponsors = [...new Set(items.filter(item => item.category !== "expense").map(item => item.sponsor))];
   const hasCash = received > 0 || spent > 0;
-  const hasInKind = items.some(item => item.category === "in_kind");
+  const showNotes = valued > 0 || (hasCash && planned > 0);
   const metrics = [
     { label: t.cash, amount: received, color: "var(--complete)" },
     { label: t.spent, amount: spent, color: "#b65a32" },
@@ -68,18 +65,16 @@ function Overview({ items, lang }: { items: FundRecord[]; lang: Language }) {
             <div><i />{t.planned}<strong>{planned}</strong></div>
           </div>
         </div>
-        <div className={styles.support}>
-          {sponsors.length > 0 && <>
-            <h2><HandHeart size={19} aria-hidden="true" />{t.partners}</h2>
+        {(showTopDonor || showNotes) && <div className={styles.support}>
+          {showTopDonor && <>
+            <h2><HandHeart size={19} aria-hidden="true" />{t.topDonor}</h2>
             <div className={styles.names}>
-              {sponsors.map(name => <Sponsor name={name} key={name} />)}
+              <Sponsor name="BracketDex" />
             </div>
           </>}
           {valued > 0 && <p>{t.value} ({valued}/{inKind}): <strong>{money(knownValue)}</strong></p>}
-          {hasInKind && <p>{t.kindNote}</p>}
-          {(hasCash || !hasInKind) && planned > 0 && <p>{t.planNote}</p>}
-          {!sponsors.length && !planned && <h2>{t.expense}</h2>}
-        </div>
+          {hasCash && planned > 0 && <p>{t.planNote}</p>}
+        </div>}
       </div>
       {hasCash && (
         <dl className={styles.metrics}>
@@ -133,7 +128,9 @@ export function FundsSection({ records, lang }: { records: FundRecord[] | null; 
             </label>
           </div>}
         </header>
-        {items.length > 0 && <Overview items={items} lang={lang} />}
+        {items.length > 0 && <Overview items={items} lang={lang} showTopDonor={
+          names.some(name => name.toLowerCase() === "bracketdex")
+        } />}
         <section className={styles.details}>
           <h2>{t.details}</h2>
           {!!records?.length && <div className={styles.tabs} role="group" aria-label={t.details}>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Section } from "@/app/components/Section";
 import type { EventItem } from "@/lib/events";
+import { whatsappHref } from "@/lib/contact";
 import type { content, Language } from "@/lib/site-content";
 
 interface EventSectionProps {
@@ -34,11 +35,9 @@ export function EventSection({ t, lang, event }: EventSectionProps) {
           <div className="featured-drive-actions">
             <Link href="/register" className="featured-drive-primary">{t.event.cta}</Link>
             <Link href="/gallery">{mr ? "फोटो व व्हिडिओ" : "Photos & videos"}</Link>
-            {event.whatsappUrl && (
-              <a href={event.whatsappUrl} target="_blank" rel="noopener noreferrer">
-                {mr ? "WhatsApp वर संपर्क" : "Contact on WhatsApp"}
-              </a>
-            )}
+            <a href={whatsappHref()} target="_blank" rel="noopener noreferrer">
+              {mr ? "WhatsApp वर संपर्क" : "Contact on WhatsApp"}
+            </a>
           </div>
         </div>
         <dl className="featured-drive-facts">

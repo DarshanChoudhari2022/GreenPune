@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { mobileLabel, whatsappHref } from "@/lib/contact";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -152,7 +153,7 @@ export default function NotFound() {
         </div>
 
         <p style={{ fontSize: "12px", color: "#888", margin: 0 }}>
-          Need assistance? WhatsApp us at <a href="https://wa.me/919623130157" target="_blank" rel="noopener noreferrer" style={{ color: "var(--leaf-dark, #529624)", fontWeight: 700 }}>+91 9623130157</a>
+          Need assistance? WhatsApp us at <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" style={{ color: "var(--leaf-dark, #529624)", fontWeight: 700 }}>{mobileLabel}</a>
         </p>
       </div>
     </main>

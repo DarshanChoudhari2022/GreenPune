@@ -1,5 +1,6 @@
 import { pageMetadata } from "@/lib/site-metadata";
 import Link from "next/link";
+import { whatsappHref } from "@/lib/contact";
 
 export const metadata = pageMetadata(
   "/about",
@@ -322,10 +323,10 @@ export default function AboutPage() {
             <p><a className="archive-link" href="/proof-of-funds">View Proof of Funds</a></p>
             <p className="about-bank-notice">
               Bank account details will be published shortly. To express interest
-              in donating or for CSR partnerships, please write to us:
+              in donating or for CSR partnerships, contact us on WhatsApp:
             </p>
-            <a href="mailto:donate@greenpune.in" className="about-email-link">
-              📧 donate@greenpune.in
+            <a href={whatsappHref("Hi, I'd like to support GreenPune.")} className="about-email-link">
+              Message about donations
             </a>
             <div className="about-bank-grid">
               <div>
@@ -365,8 +366,8 @@ export default function AboutPage() {
               corporate plantation packages with GPS-tagged trees, survival
               reports, and branded grove signage.
             </p>
-            <a href="mailto:csr@greenpune.in" className="about-email-link">
-              📧 csr@greenpune.in
+            <a href={whatsappHref("Hi, I'd like to discuss a CSR partnership with GreenPune.")} className="about-email-link">
+              Message about partnerships
             </a>
           </div>
         </div>
