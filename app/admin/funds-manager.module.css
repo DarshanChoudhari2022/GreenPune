@@ -1,0 +1,69 @@
+.manager {
+  font-size: 14px;
+}
+
+.manager fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.manager label {
+  font-weight: 600;
+  min-width: 0;
+  align-content: end;
+}
+
+.manager :is(input, select, textarea) {
+  min-width: 0;
+  font-weight: 400;
+}
+
+.manager button {
+  gap: 6px;
+  border-radius: 6px;
+  padding: 9px 15px;
+  min-height: 40px;
+  font-weight: 600;
+}
+
+.manager button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.manager button[type="submit"], .manager > button {
+  background: var(--leaf-deeper);
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.buttons button[type="button"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.full { grid-column: 1 / -1; }
+.success { color: var(--leaf-deeper); }
+
+.row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .row {
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+  }
+  .row button { grid-area: 1 / 2 / 4; }
+}

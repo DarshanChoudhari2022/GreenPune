@@ -87,3 +87,38 @@ create policy "Service role can manage gallery"
   using (auth.role() = 'service_role')
   with check (auth.role() = 'service_role');
 
+-- Proof of Funds: only the server may read drafts or change the ledger.
+create table if not exists public.fund_records (
+  id uuid primary key,
+  date date not null,
+  category text not null check (category in ('in_kind', 'contribution', 'expense')),
+  sponsor text not null check (length(trim(sponsor)) between 1 and 80),
+  title text not null check (length(trim(title)) between 1 and 100),
+  title_mr text not null default '',
+  note text not null default '',
+  note_mr text not null default '',
+  amount_paise bigint check (amount_paise between 1 and 99999999999),
+  proof_url text not null default '' check (proof_url = '' or proof_url ~* '^https://'),
+  planned boolean not null default true,
+  published boolean not null default false,
+  check (category = 'in_kind' or amount_paise is not null)
+);
+
+alter table public.fund_records enable row level security;
+revoke all on public.fund_records from anon, authenticated;
+grant select, insert, update on public.fund_records to service_role;
+
+-- Seed the two known commitments once. Re-running must not replace admin edits.
+insert into public.fund_records
+  (id, date, category, sponsor, title, title_mr, note, note_mr, planned, published)
+values
+  ('730fd02f-420b-43d1-ad9f-7ff0fa861285', '2026-11-24', 'in_kind',
+   'BracketDex', 'Water tanker', 'पाण्याचा टँकर',
+   'BracketDex arranged a water tanker for GreenPune.',
+   'ब्रॅकेटडेक्सने ग्रीनपुणेसाठी पाण्याच्या टँकरची व्यवस्था केली.', false, true),
+  ('89ea8482-c609-48b9-8e51-525832389e2f', '2027-01-05', 'in_kind',
+   'BracketDex', 'Water tanker', 'पाण्याचा टँकर',
+   'To mark the birthday of the founder of BracketDex.',
+   'ब्रॅकेटडेक्सच्या संस्थापकांच्या वाढदिवसानिमित्त.', true, true)
+on conflict (id) do nothing;
+

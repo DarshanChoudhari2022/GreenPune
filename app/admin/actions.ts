@@ -9,6 +9,8 @@ import {
   validateAdminPassword
 } from "@/lib/admin-auth";
 import { eventFromFormData, upsertEvent, validateEvent } from "@/lib/event-store";
+import { parseFundRecord } from "@/lib/funds";
+import { saveFundRecord } from "@/lib/funds-store";
 
 export type AdminLoginState = {
   error?: string;
@@ -37,6 +39,26 @@ export async function loginAdmin(
 export async function logoutAdmin() {
   await clearAdminSession();
   redirect("/admin/login");
+}
+
+export async function saveFund(form: FormData) {
+  if (!(await isAdminAuthenticated())) redirect("/admin/login");
+
+  let record;
+  try {
+    record = parseFundRecord(form, String(form.get("id") ?? ""));
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : "Invalid record." };
+  }
+  try {
+    await saveFundRecord(record);
+  } catch (error) {
+    console.error("Could not save fund record:", error);
+    return { ok: false, message: "Record not saved. Check the Supabase fund_records table and try again." };
+  }
+  revalidatePath("/proof-of-funds");
+  revalidatePath("/admin");
+  return { ok: true, message: record.published ? "Record published." : "Saved as a private draft." };
 }
 
 export async function saveEvent(

@@ -3,6 +3,7 @@ node_modules/
 .env
 .env*.local
 data/registrations.json
+data/funds.local.json*
 *.log
 desktop-screenshot.png
 mobile-screenshot.png

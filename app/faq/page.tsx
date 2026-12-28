@@ -186,7 +186,7 @@ export default function FAQPage() {
             Have a question not answered here?
           </h2>
           <p style={{ fontSize: "14px", color: "var(--muted, #5a7055)", marginBottom: "20px" }}>
-            Reach out to our organizing team on WhatsApp or send us an email.
+            Call our organizing team at <a className="archive-link" href="tel:+918605589062">+91 86055 89062</a> or reach us on WhatsApp.
           </p>
           <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
             <a

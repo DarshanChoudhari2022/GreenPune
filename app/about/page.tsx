@@ -319,6 +319,7 @@ export default function AboutPage() {
           {/* Bank Details */}
           <div className="about-bank-box" id="bank-details">
             <h3>🏦 Donation Account Details</h3>
+            <p><a className="archive-link" href="/proof-of-funds">View Proof of Funds</a></p>
             <p className="about-bank-notice">
               Bank account details will be published shortly. To express interest
               in donating or for CSR partnerships, please write to us:

@@ -4,6 +4,8 @@ import { getCurrentEvent, listEvents } from "@/lib/event-store";
 import { listRegistrations } from "@/lib/registration-store";
 import { listQuestions } from "@/lib/questions-store";
 import { listGalleryImages } from "@/lib/gallery-store";
+import { listFunds } from "@/lib/funds-store";
+import { FundsManager } from "./funds-manager";
 import { logoutAdmin } from "./actions";
 import { EventForm } from "./event-form";
 import { QuestionsEditor } from "./questions-editor";
@@ -53,12 +55,13 @@ export default async function AdminPage() {
     redirect("/admin/login");
   }
 
-  const [registrations, events, currentEvent, questions, images] = await Promise.all([
+  const [registrations, events, currentEvent, questions, images, funds] = await Promise.all([
     listRegistrations(),
     listEvents(),
     getCurrentEvent(),
     listQuestions(),
-    listGalleryImages()
+    listGalleryImages(),
+    listFunds(true)
   ]);
 
   const bringTreeCount = registrations.filter((record) => record.canBringTree === "yes" || record.answers?.canBringTree === "yes").length;
@@ -74,7 +77,7 @@ export default async function AdminPage() {
         <div>
           <p className="admin-kicker">GreenPune Admin</p>
           <h1>Dashboard</h1>
-          <p>Manage event entries and review incoming registrations.</p>
+          <p>Manage registrations, events, funds and gallery updates.</p>
         </div>
         <form action={logoutAdmin}>
           <button className="admin-ghost-button" type="submit">
@@ -97,6 +100,15 @@ export default async function AdminPage() {
           <strong>{events.length}</strong>
         </article>
       </section>
+
+      <CollapsiblePanel kicker="Contributions and expenses" title="Proof of Funds"
+        defaultExpanded={false}
+        action={<a href="/proof-of-funds" className="admin-link-button" target="_blank" rel="noopener">View public page</a>}
+      >
+        {funds ? <FundsManager records={funds} /> : (
+          <p className="admin-error">Records unavailable. Check the Supabase connection and run the fund_records section of supabase-schema.sql.</p>
+        )}
+      </CollapsiblePanel>
 
       {/* Registrations received (Entries) - moved to top */}
       <section className="admin-panel">

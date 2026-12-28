@@ -1,6 +1,8 @@
 "use client";
 
 import { type Language } from "@/lib/site-content";
+import { usePathname } from "next/navigation";
+import { Globe } from "lucide-react";
 
 interface TopbarProps {
   lang?: Language;
@@ -9,8 +11,9 @@ interface TopbarProps {
 }
 
 export function Topbar({ lang, setLang, variant = "home" }: TopbarProps) {
+  const pathname = usePathname();
   return (
-    <nav className="topbar">
+    <nav className="topbar public-topbar">
       <div className="topbar-left">
         <a href="/" className="brand-text">
           <span className="drop">☘️</span>
@@ -31,28 +34,24 @@ export function Topbar({ lang, setLang, variant = "home" }: TopbarProps) {
         <div className="topbar-center" />
       )}
 
-      <div className="topbar-right" style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+      <div className="topbar-right">
         <a href={variant === "home" ? "/events" : "/faq"} className="nav-about">
           {variant === "home" ? (lang === "mr" ? "मोहिमा" : "Events") : "FAQ"}
         </a>
         <a href={variant === "home" ? "/gallery" : "/"} className="nav-about">
           {variant === "home" ? (lang === "mr" ? "गॅलरी" : "Gallery") : "Home"}
         </a>
+        <a href="/proof-of-funds" className="nav-about" aria-current={pathname === "/proof-of-funds" ? "page" : undefined}>
+          {lang === "mr" ? "निधीचा हिशोब" : "Proof of Funds"}
+        </a>
         {setLang && lang && (
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "mr" : "en")}
             className="nav-about"
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              padding: 0,
-              fontFamily: "inherit",
-              textTransform: "uppercase"
-            }}
+            aria-label={lang === "en" ? "मराठी" : "English"}
           >
-            🌐 {lang === "en" ? "मराठी" : "ENGLISH"}
+            <Globe size={15} aria-hidden="true" />{lang === "en" ? "मराठी" : "EN"}
           </button>
         )}
       </div>
