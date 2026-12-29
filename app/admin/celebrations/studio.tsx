@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Cake, Heart, Save, Search } from "lucide-react";
 import { CelebrationFields } from "@/app/components/CelebrationFields";
 import { nextDate, type Celebration, type Occasion } from "@/lib/celebrations";
@@ -20,6 +20,7 @@ function upcoming(person: Volunteer, today: string) {
 
 const dateLabel = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 const api = (id: string) => "/api/admin/celebrations/" + encodeURIComponent(id);
+const directoryBatchSize = 40;
 
 export function Studio({ volunteers, requestedId, requestedOccasion, today }: {
   volunteers: Volunteer[]; requestedId?: string; requestedOccasion?: Occasion; today: string;
@@ -27,6 +28,7 @@ export function Studio({ volunteers, requestedId, requestedOccasion, today }: {
   const [people, setPeople] = useState(volunteers);
   const [search, setSearch] = useState("");
   const [period, setPeriod] = useState("all");
+  const [limit, setLimit] = useState(directoryBatchSize);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -36,16 +38,16 @@ export function Studio({ volunteers, requestedId, requestedOccasion, today }: {
   const [loadingError, setLoadingError] = useState("");
   const [retry, setRetry] = useState(0);
 
-  const sorted = people.map(p => ({ ...p, ...upcoming(p, today) }))
-    .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || a.name.localeCompare(b.name));
+  const sorted = useMemo(() => people.map(p => ({ ...p, ...upcoming(p, today) }))
+    .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || a.name.localeCompare(b.name)), [people, today]);
   const [id, setId] = useState(() => sorted.find(p => p.id === requestedId)?.id ?? sorted[0].id);
   const selected = sorted.find(person => person.id === id)!;
-  const visible = sorted.filter(person => {
+  const visible = useMemo(() => sorted.filter(person => {
     const days = (Date.parse(person.date) - Date.parse(today)) / 86400000;
     const match = [person.name, person.phone, person.eventId].join(" ").toLowerCase().includes(search.trim().toLowerCase());
     return match && (period === "all" || (period === "today" && days === 0) ||
       (period === "month" && days >= 0 && days < 30) || (period === "missing" && !person.date));
-  });
+  }), [sorted, today, search, period]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -118,9 +120,9 @@ export function Studio({ volunteers, requestedId, requestedOccasion, today }: {
         <div className={styles.search}>
           <Search aria-hidden="true" />
           <input aria-label="Find a volunteer" type="search" placeholder="Name, phone or event"
-            value={search} onChange={event => setSearch(event.target.value)} />
+            value={search} onChange={event => { setSearch(event.target.value); setLimit(directoryBatchSize); }} />
         </div>
-        <select aria-label="Date filter" value={period} onChange={event => setPeriod(event.target.value)}>
+        <select aria-label="Date filter" value={period} onChange={event => { setPeriod(event.target.value); setLimit(directoryBatchSize); }}>
           <option value="all">All volunteers</option>
           <option value="today">Today</option>
           <option value="month">Next 30 days</option>
@@ -128,7 +130,7 @@ export function Studio({ volunteers, requestedId, requestedOccasion, today }: {
         </select>
         <div className={styles.people}>
           {visible.length === 0 && <p>No matching volunteers.</p>}
-          {visible.map(person => (
+          {visible.slice(0, limit).map(person => (
             <button key={person.id} aria-pressed={person.id === id} disabled={busy || saving}
               onClick={() => select(person.id)}>
               <strong>{person.name}</strong>
@@ -139,6 +141,9 @@ export function Studio({ volunteers, requestedId, requestedOccasion, today }: {
               </span>}
             </button>
           ))}
+          {limit < visible.length && (
+            <button onClick={() => setLimit(count => count + directoryBatchSize)}>Show more volunteers</button>
+          )}
         </div>
       </aside>
       {loadingError ? <div role="alert"><p>{loadingError}</p><button onClick={() => setRetry(retry + 1)}>Retry</button></div> :

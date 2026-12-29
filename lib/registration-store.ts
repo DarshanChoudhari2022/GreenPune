@@ -18,6 +18,22 @@ export type RegistrationRecord = {
   anniversaryDate?: string;
 };
 
+type RegistrationRow = {
+  id: string; event_id: string; name: string; phone: string; address: string;
+  can_bring_tree: boolean; created_at: string; birth_date?: string; anniversary_date?: string;
+};
+
+const entryColumns = "id,event_id,name,phone,address,can_bring_tree,created_at";
+
+function fromRow(row: RegistrationRow): RegistrationRecord {
+  const canBringTree = row.can_bring_tree ? "yes" : "no";
+  return {
+    id: row.id, eventId: row.event_id, name: row.name, phone: row.phone,
+    address: row.address, createdAt: row.created_at, canBringTree,
+    answers: { canBringTree }, birthDate: row.birth_date, anniversaryDate: row.anniversary_date
+  };
+}
+
 type StoredRecord = Omit<RegistrationRecord, "id"> & { id?: string; celebration?: Celebration };
 const fallbackPath = path.join(process.cwd(), "data", "registrations.json");
 const table = process.env.SUPABASE_TABLE || "event_registrations";
@@ -83,39 +99,79 @@ export async function saveRegistration(record: Omit<RegistrationRecord, "id">, d
   if (error) throw error;
 }
 
-export async function listRegistrations(withDates = false): Promise<RegistrationRecord[]> {
-  const db = cloud();
-  if (!db) {
-    return localRecords().map((row, index) => {
-      const { celebration, ...record } = row;
-      return {
-        ...record, id: localId(row, index),
-        answers: record.answers || { canBringTree: record.canBringTree || "no" },
-        ...(withDates && { birthDate: celebration?.birthDate, anniversaryDate: celebration?.anniversaryDate })
-      };
-    }).reverse();
-  }
+function listLocal(withDates = false) {
+  return localRecords().map((row, index) => {
+    const { celebration, ...record } = row;
+    return {
+      ...record, id: localId(row, index),
+      answers: record.answers || { canBringTree: record.canBringTree || "no" },
+      ...(withDates && { birthDate: celebration?.birthDate, anniversaryDate: celebration?.anniversaryDate })
+    };
+  }).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
+}
 
-  // Page beyond the PostgREST row limit, without loading any portraits.
-  const records: RegistrationRecord[] = [];
-  const columns = "id,event_id,name,phone,address,can_bring_tree,created_at" +
-    (withDates ? ",birth_date,anniversary_date" : "");
+export const registrationsPageSize = 25;
+
+export async function registrationPage(page: number) {
+  const db = cloud();
+  const start = (page - 1) * registrationsPageSize;
+  if (!db) {
+    const rows = listLocal();
+    return { entries: rows.slice(start, start + registrationsPageSize), total: rows.length };
+  }
+  const { count, error } = await db.select("id", { head: true, count: "exact" });
+  if (error) throw error;
+  const total = count ?? 0;
+  if (start >= total) return { entries: [], total };
+  const result = await db.select(entryColumns).order("created_at", { ascending: false }).order("id")
+    .range(start, start + registrationsPageSize - 1).returns<RegistrationRow[]>();
+  if (result.error) throw result.error;
+  return { entries: result.data.map(fromRow), total };
+}
+
+export async function saplingVolunteerCount() {
+  const db = cloud();
+  if (!db) return localRecords().filter(row => row.canBringTree === "yes" || row.answers?.canBringTree === "yes").length;
+  const { count, error } = await db.select("id", { head: true, count: "exact" }).eq("can_bring_tree", true);
+  if (error) throw error;
+  return count ?? 0;
+}
+
+type BirthdayRow = { id: string; name: string; phone: string; birthDate: string };
+
+export async function listBirthdayRecords(): Promise<BirthdayRow[]> {
+  const db = cloud();
+  if (!db) return listLocal(true).flatMap(({ id, name, phone, birthDate }) =>
+    birthDate ? [{ id, name, phone, birthDate }] : []
+  );
+  const birthdays: BirthdayRow[] = [];
   while (true) {
-    const { data, error, count } = await db.select(columns, { count: "exact" })
+    const { data, count, error } = await db.select("id,name,phone,birth_date", { count: "exact" })
+      .not("birth_date", "is", null).order("created_at", { ascending: false }).order("id")
+      .range(birthdays.length, birthdays.length + 999);
+    if (error) throw error;
+    birthdays.push(...data.map(({ id, name, phone, birth_date }) => ({ id, name, phone, birthDate: birth_date })));
+    if (!data.length || birthdays.length >= (count ?? Infinity)) return birthdays;
+  }
+}
+
+type CelebrationVolunteer = { id: string; eventId: string; name: string; phone: string; birthDate: string; anniversaryDate: string };
+
+export async function listCelebrationVolunteers(): Promise<CelebrationVolunteer[]> {
+  const db = cloud();
+  if (!db) return listLocal(true).map(({ id, eventId, name, phone, birthDate, anniversaryDate }) => ({
+    id, eventId, name, phone, birthDate: birthDate || "", anniversaryDate: anniversaryDate || ""
+  }));
+  const records: CelebrationVolunteer[] = [];
+  while (true) {
+    const { data, error, count } = await db.select("id,event_id,name,phone,birth_date,anniversary_date", { count: "exact" })
       .order("created_at", { ascending: false }).order("id")
       .range(records.length, records.length + 999);
     if (error) throw error;
-    for (const row of data as unknown as Array<{
-      id: string; event_id: string; name: string; phone: string; address: string;
-      can_bring_tree: boolean; created_at: string; birth_date?: string; anniversary_date?: string;
-    }>) {
-      const value = row.can_bring_tree ? "yes" : "no";
-      records.push({
-        id: row.id, eventId: row.event_id, name: row.name, phone: row.phone,
-        address: row.address, createdAt: row.created_at, canBringTree: value,
-        answers: { canBringTree: value }, birthDate: row.birth_date, anniversaryDate: row.anniversary_date
-      });
-    }
+    records.push(...data.map(row => ({
+      id: row.id, eventId: row.event_id, name: row.name, phone: row.phone,
+      birthDate: row.birth_date ?? "", anniversaryDate: row.anniversary_date ?? ""
+    })));
     if (!data.length || records.length >= (count ?? Infinity)) return records;
   }
 }

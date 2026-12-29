@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Cake } from "lucide-react";
 import { birthdaysThisMonth } from "@/lib/celebrations";
-import type { RegistrationRecord } from "@/lib/registration-store";
+import type { listBirthdayRecords } from "@/lib/registration-store";
 import styles from "./monthly-birthdays.module.css";
 
 const monthLabel = new Intl.DateTimeFormat("en-IN", { month: "long", timeZone: "UTC" });
 const dayLabel = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 
 export function MonthlyBirthdays({ registrations, today }: {
-  registrations: RegistrationRecord[] | null; today: string;
+  registrations: Awaited<ReturnType<typeof listBirthdayRecords>> | null; today: string;
 }) {
   const birthdays = birthdaysThisMonth(registrations ?? [], today);
   return (

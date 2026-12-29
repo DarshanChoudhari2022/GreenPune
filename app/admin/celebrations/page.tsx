@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
-import { listRegistrations } from "@/lib/registration-store";
+import { listCelebrationVolunteers } from "@/lib/registration-store";
 import { indiaToday } from "@/lib/celebrations";
 import { Studio } from "./studio";
 import styles from "./studio.module.css";
@@ -15,10 +15,7 @@ export default async function CelebrationsPage({ searchParams }: {
 }) {
   if (!(await isAdminAuthenticated())) redirect("/admin/login");
   const { id, occasion } = await searchParams;
-  const registrations = await listRegistrations(true).catch(() => null);
-  const volunteers = registrations?.map(({ id, name, phone, eventId, birthDate, anniversaryDate }) => ({
-    id, name, phone, eventId, birthDate: birthDate || "", anniversaryDate: anniversaryDate || ""
-  }));
+  const volunteers = await listCelebrationVolunteers().catch(() => null);
   return (
     <main className={styles.page}>
       <header className={styles.header}>

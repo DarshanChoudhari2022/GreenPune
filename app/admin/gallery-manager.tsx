@@ -182,6 +182,8 @@ export function GalleryManager({ initialImages }: { initialImages: GalleryImage[
                         <video
                           src={img.url}
                           controls
+                          preload="none"
+                          playsInline
                           style={{ width: "100%", height: "130px", objectFit: "cover" }}
                         />
                       ) : (

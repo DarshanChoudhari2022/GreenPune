@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Cake } from "lucide-react";
+import { Cake, ChevronLeft, ChevronRight } from "lucide-react";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { getCurrentEvent, listEvents } from "@/lib/event-store";
-import { listRegistrations } from "@/lib/registration-store";
+import { listBirthdayRecords, registrationPage, registrationsPageSize, saplingVolunteerCount } from "@/lib/registration-store";
 import { indiaToday } from "@/lib/celebrations";
 import { MonthlyBirthdays } from "./monthly-birthdays";
 import { listQuestions } from "@/lib/questions-store";
@@ -16,6 +16,7 @@ import { QuestionsEditor } from "./questions-editor";
 import { GalleryManager } from "./gallery-manager";
 import { CollapsiblePanel } from "./collapsible-panel";
 import { type EventItem } from "@/lib/events";
+import styles from "./entries.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -23,17 +24,10 @@ export const metadata = {
   robots: { index: false, follow: false }
 };
 
-function formatDate(value: string) {
-  try {
-    return new Intl.DateTimeFormat("en-IN", {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: "Asia/Kolkata"
-    }).format(new Date(value));
-  } catch {
-    return value;
-  }
-}
+const receivedDate = new Intl.DateTimeFormat("en-IN", {
+  dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata"
+});
+const entriesHref = (page: number) => ({ pathname: "/admin", query: { page }, hash: "entries" });
 
 const blankEvent: EventItem = {
   id: "",
@@ -54,27 +48,25 @@ const blankEvent: EventItem = {
   status: "open"
 };
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   if (!(await isAdminAuthenticated())) {
     redirect("/admin/login");
   }
 
-  const [registrationsWithDates, events, currentEvent, questions, images, funds] = await Promise.all([
-    listRegistrations(true).catch(() => null),
+  const value = Number((await searchParams).page);
+  const page = Number.isSafeInteger(value) && value > 0 && value <= 10000000 ? value : 1;
+  const [registrations, birthdays, bringTreeCount, events, currentEvent, questions, images, funds] = await Promise.all([
+    registrationPage(page).catch(() => null),
+    listBirthdayRecords().catch(() => null),
+    saplingVolunteerCount().catch(() => null),
     listEvents(),
     getCurrentEvent(),
     listQuestions(),
     listGalleryImages(),
     listFunds(true)
   ]);
-  const registrations = registrationsWithDates ?? await listRegistrations().catch(() => null);
-
-  const bringTreeCount = registrations?.filter((record) => record.canBringTree === "yes" || record.answers?.canBringTree === "yes").length;
-
-  // Sort registrations latest first
-  const sortedRegistrations = [...(registrations ?? [])].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
+  const pages = Math.max(1, Math.ceil((registrations?.total ?? 0) / registrationsPageSize));
+  if (registrations && page > pages) redirect(`/admin?page=${pages}#entries`);
 
   return (
     <main className="admin-page">
@@ -91,12 +83,12 @@ export default async function AdminPage() {
         </form>
       </header>
 
-      <MonthlyBirthdays registrations={registrationsWithDates} today={indiaToday()} />
+      <MonthlyBirthdays registrations={birthdays} today={indiaToday()} />
 
-      <section className="admin-stats">
+      <section className={`admin-stats ${styles.stats}`}>
         <article>
           <span>Total registrations</span>
-          <strong>{registrations?.length ?? "Unavailable"}</strong>
+          <strong>{registrations?.total ?? "Unavailable"}</strong>
         </article>
         <article>
           <span>Can bring saplings</span>
@@ -118,7 +110,7 @@ export default async function AdminPage() {
       </CollapsiblePanel>
 
       {/* Registrations received (Entries) - moved to top */}
-      <section className="admin-panel">
+      <section className={`admin-panel ${styles.panel}`} id="entries">
         <div className="admin-panel-header">
           <div>
             <p className="admin-kicker">Registrations received</p>
@@ -126,8 +118,8 @@ export default async function AdminPage() {
           </div>
           <Link className="admin-link-button" href="/admin/celebrations"><Cake size={18} />&nbsp; Celebrations</Link>
         </div>
-        <div className="admin-table-wrap">
-          <table className="admin-table">
+        <div className={`admin-table-wrap ${styles.wrap}`}>
+          <table className={`admin-table ${styles.table}`} aria-label="Volunteer registrations" role="table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -140,23 +132,23 @@ export default async function AdminPage() {
               </tr>
             </thead>
             <tbody>
-              {sortedRegistrations.length === 0 ? (
+              {!registrations?.entries.length ? (
                 <tr>
                   <td colSpan={7}>{registrations ? "No registrations yet." : "Registrations unavailable. Check the Supabase connection."}</td>
                 </tr>
               ) : (
-                sortedRegistrations.map((record, index) => (
-                  <tr key={record.id || `${record.phone}-${index}`}>
-                    <td>{record.name}</td>
-                    <td>
+                registrations.entries.map(record => (
+                  <tr key={record.id}>
+                    <td><strong>{record.name}</strong></td>
+                    <td className={styles.action}>
                       <Link className="archive-link" href={{ pathname: "/admin/celebrations", query: { id: record.id } }}
                         aria-label={`Edit dates and photo for ${record.name}`}>
                         Edit dates &amp; photo
                       </Link>
                     </td>
-                    <td><code>{record.phone}</code></td>
-                    <td>{record.address}</td>
-                    <td><code>{record.eventId}</code></td>
+                    <td data-label="Phone">{record.phone}</td>
+                    <td data-label="Address">{record.address}</td>
+                    <td data-label="Event">{record.eventId}</td>
                     <td>
                       <div style={{ fontSize: "12px", display: "flex", flexDirection: "column", gap: "4px" }}>
                         {Object.entries(record.answers || {}).map(([key, value]) => (
@@ -166,13 +158,22 @@ export default async function AdminPage() {
                         ))}
                       </div>
                     </td>
-                    <td>{formatDate(record.createdAt)}</td>
+                    <td data-label="Received">
+                      {Number.isFinite(Date.parse(record.createdAt)) ? receivedDate.format(new Date(record.createdAt)) : record.createdAt}
+                    </td>
                   </tr>
                 ))
               )}
             </tbody>
           </table>
         </div>
+        {registrations && pages > 1 && (
+          <nav className={styles.pagination} aria-label="Registration pages">
+            {page > 1 && <Link href={entriesHref(page - 1)} prefetch={false}><ChevronLeft size={16} /> Previous</Link>}
+            <span>Page {page} of {pages}</span>
+            {page < pages && <Link href={entriesHref(page + 1)} prefetch={false}>Next <ChevronRight size={16} /></Link>}
+          </nav>
+        )}
       </section>
 
       {/* Collapsible Panel for Current Site Event */}
