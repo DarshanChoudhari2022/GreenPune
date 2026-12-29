@@ -21,8 +21,8 @@ function upcoming(person: Volunteer, today: string) {
 const dateLabel = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 const api = (id: string) => "/api/admin/celebrations/" + encodeURIComponent(id);
 
-export function Studio({ volunteers, requestedId, today }: {
-  volunteers: Volunteer[]; requestedId?: string; today: string;
+export function Studio({ volunteers, requestedId, requestedOccasion, today }: {
+  volunteers: Volunteer[]; requestedId?: string; requestedOccasion?: Occasion; today: string;
 }) {
   const [people, setPeople] = useState(volunteers);
   const [search, setSearch] = useState("");
@@ -70,6 +70,7 @@ export function Studio({ volunteers, requestedId, today }: {
     setId(next);
     const url = new URL(window.location.href);
     url.searchParams.set("id", next);
+    url.searchParams.delete("occasion");
     window.history.replaceState(null, "", url);
   }
 
@@ -172,7 +173,8 @@ export function Studio({ volunteers, requestedId, today }: {
             </button>
             {status && <p role={dirty ? "alert" : "status"}>{status}</p>}
           </form>
-          <Preview key={id} details={details} name={selected.name} initial={selected.occasion}
+          <Preview key={id} details={details} name={selected.name}
+            initial={(id === requestedId && requestedOccasion) || selected.occasion}
             saved={!dirty && !busy && !saving} saving={saving} onCaption={editText} />
         </>}
     </div>

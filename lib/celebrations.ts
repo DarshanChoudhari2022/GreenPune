@@ -41,6 +41,22 @@ export function nextDate(date: string, today: string) {
   return inYear(year) < today ? inYear(year + 1) : inYear(year);
 }
 
+export function birthdaysThisMonth<T extends { birthDate?: string; name: string; phone: string }>(
+  volunteers: readonly T[], today = indiaToday()
+) {
+  const month = today.slice(0, 7);
+  const seen = new Set<string>();
+  return volunteers.flatMap(volunteer => {
+    if (!volunteer.birthDate || !validDate(volunteer.birthDate, today)) return [];
+    const date = nextDate(volunteer.birthDate, month + "-01");
+    if (!date.startsWith(month + "-")) return [];
+    const key = JSON.stringify([volunteer.phone.replace(/\D/g, ""), volunteer.name.trim().toLowerCase(), date]);
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [{ volunteer, date }];
+  }).sort((a, b) => a.date.localeCompare(b.date) || a.volunteer.name.localeCompare(b.volunteer.name));
+}
+
 export function websiteUrl(input: string) {
   if (!input.trim() || input.startsWith("/")) return "";
   try {

@@ -11,10 +11,10 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Volunteer celebrations", robots: { index: false, follow: false } };
 
 export default async function CelebrationsPage({ searchParams }: {
-  searchParams: Promise<{ id?: string }>;
+  searchParams: Promise<{ id?: string; occasion?: string }>;
 }) {
   if (!(await isAdminAuthenticated())) redirect("/admin/login");
-  const { id } = await searchParams;
+  const { id, occasion } = await searchParams;
   const registrations = await listRegistrations(true).catch(() => null);
   const volunteers = registrations?.map(({ id, name, phone, eventId, birthDate, anniversaryDate }) => ({
     id, name, phone, eventId, birthDate: birthDate || "", anniversaryDate: anniversaryDate || ""
@@ -26,7 +26,8 @@ export default async function CelebrationsPage({ searchParams }: {
         <h1>Volunteer celebrations</h1>
       </header>
       {!volunteers ? <p role="alert">Could not load volunteers. Check the Supabase connection and apply the Volunteer celebrations section of supabase-schema.sql.</p> :
-        volunteers.length ? <Studio volunteers={volunteers} requestedId={id} today={indiaToday()} /> :
+        volunteers.length ? <Studio volunteers={volunteers} requestedId={id}
+          requestedOccasion={occasion === "birthday" ? "birthday" : undefined} today={indiaToday()} /> :
           <div className={styles.empty}>
             <h2>No volunteer registrations yet</h2>
             <Link href="/register">Register a volunteer</Link>

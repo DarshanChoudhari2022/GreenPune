@@ -4,6 +4,8 @@ import { Cake } from "lucide-react";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { getCurrentEvent, listEvents } from "@/lib/event-store";
 import { listRegistrations } from "@/lib/registration-store";
+import { indiaToday } from "@/lib/celebrations";
+import { MonthlyBirthdays } from "./monthly-birthdays";
 import { listQuestions } from "@/lib/questions-store";
 import { listGalleryImages } from "@/lib/gallery-store";
 import { listFunds } from "@/lib/funds-store";
@@ -57,14 +59,15 @@ export default async function AdminPage() {
     redirect("/admin/login");
   }
 
-  const [registrations, events, currentEvent, questions, images, funds] = await Promise.all([
-    listRegistrations().catch(() => null),
+  const [registrationsWithDates, events, currentEvent, questions, images, funds] = await Promise.all([
+    listRegistrations(true).catch(() => null),
     listEvents(),
     getCurrentEvent(),
     listQuestions(),
     listGalleryImages(),
     listFunds(true)
   ]);
+  const registrations = registrationsWithDates ?? await listRegistrations().catch(() => null);
 
   const bringTreeCount = registrations?.filter((record) => record.canBringTree === "yes" || record.answers?.canBringTree === "yes").length;
 
@@ -87,6 +90,8 @@ export default async function AdminPage() {
           </button>
         </form>
       </header>
+
+      <MonthlyBirthdays registrations={registrationsWithDates} today={indiaToday()} />
 
       <section className="admin-stats">
         <article>

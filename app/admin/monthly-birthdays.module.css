@@ -1,0 +1,33 @@
+.reminder {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  border: 1px solid #d7e5d9;
+  border-left: 3px solid #417349;
+  border-radius: 8px;
+  background: #f7faf7;
+  color: #193829;
+  font-size: 14px;
+}
+.heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.heading h2 { font-size: 17px; margin: 0; letter-spacing: 0; }
+.heading span { color: #4f6455; font-weight: 600; }
+.reminder p { margin: 0; color: #4f6455; }
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 240px;
+  overflow: auto;
+}
+.list li {
+  display: grid;
+  grid-template-columns: minmax(52px, auto) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid #d7e5d9;
+}
+.list time, .list strong { color: #38583f; white-space: nowrap; }
+.list a { color: #18593c; text-decoration: underline; overflow-wrap: anywhere; }

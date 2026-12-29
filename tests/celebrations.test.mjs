@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  blankCelebration, celebrationErrors, greetingCaption, indiaToday, nextDate, validDate, websiteUrl
+  birthdaysThisMonth, blankCelebration, celebrationErrors, greetingCaption, indiaToday, nextDate, validDate, websiteUrl
 } from "../lib/celebrations.ts";
 
 test("legacy registrations need no celebration details or sharing permission", () => {
@@ -47,4 +47,18 @@ test("custom captions stay specific to the volunteer's selected occasion", () =>
   const data = { ...blankCelebration, birthdayCaption: "Happy birthday!" };
   assert.equal(greetingCaption(data, "Name", "birthday"), "Happy birthday!");
   assert.notEqual(greetingCaption(data, "Name", "anniversary"), "Happy birthday!");
+});
+
+test("monthly reminders include past and upcoming birthdays in date order, without duplicate entries", () => {
+  const people = [
+    { name: "Leap", phone: "1", birthDate: "2000-02-29" },
+    { name: "Early", phone: "+91 90000", birthDate: "1996-02-01" },
+    { name: "Early", phone: "+9190000", birthDate: "1996-02-01" },
+    { name: "Same day", phone: "3", birthDate: "2000-02-15" },
+    { name: "Next month", phone: "4", birthDate: "1996-03-01" },
+    { name: "Unknown", phone: "5" },
+  ];
+  assert.deepEqual(birthdaysThisMonth(people, "2027-02-15").map(({ volunteer, date }) => [volunteer.name, date]), [
+    ["Early", "2027-02-01"], ["Same day", "2027-02-15"], ["Leap", "2027-02-28"]
+  ]);
 });
