@@ -63,7 +63,7 @@ export function CelebrationFields({ value, onChange, lang, admin, errors, disabl
   return (
     <section className={styles.fields} aria-labelledby={id}>
       <h3 id={id}>{mr ? "वाढदिवस आणि लग्नाचा वाढदिवस" : "Birthday & anniversary"}
-        {!admin && <small>{mr ? "ऐच्छिक" : "Optional"}</small>}
+        <small>{mr ? "ऐच्छिक" : "Optional"}</small>
       </h3>
       <div className={styles.dates}>
         {(["birthDate", "anniversaryDate"] as const).map(field => (
@@ -95,13 +95,13 @@ export function CelebrationFields({ value, onChange, lang, admin, errors, disabl
         )}
       </div>
       {(error || errors?.photo) && <small role="alert">{error || errors?.photo}</small>}
-      <label className={styles.permission}>
-        <input type="checkbox" name="permission" disabled={disabled} checked={value.permission}
-          onChange={e => patch({ permission: e.target.checked })} />
-        {admin ? "Volunteer has agreed to sharing personalized greeting posters."
-          : mr ? "ग्रीनपुणे माझे नाव व फोटो वापरून शुभेच्छापत्र शेअर करू शकते."
-          : "GreenPune may share birthday or anniversary greetings with my name and photo."}
-      </label>
+      {admin && (
+        <label className={styles.permission}>
+          <input type="checkbox" name="permission" disabled={disabled} checked={value.permission}
+            onChange={e => patch({ permission: e.target.checked })} />
+          Volunteer has agreed to sharing personalized greeting posters.
+        </label>
+      )}
     </section>
   );
 }

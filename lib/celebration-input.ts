@@ -39,10 +39,10 @@ export async function parseCelebration(raw: unknown, admin = false, marathi = fa
     if (typeof value !== "string") errors[field] = "Invalid field.";
     else data[field] = value.trim();
   }
-  if (input.permission !== undefined && typeof input.permission !== "boolean") {
-    errors.permission = "Invalid permission.";
+  if (admin) {
+    if (typeof input.permission !== "boolean") errors.permission = "Invalid permission.";
+    data.permission = input.permission === true;
   }
-  data.permission = input.permission === true;
   Object.assign(errors, celebrationErrors(data, marathi));
   if (data.photo && data.photo !== currentPhoto && !Object.keys(errors).length) {
     try {

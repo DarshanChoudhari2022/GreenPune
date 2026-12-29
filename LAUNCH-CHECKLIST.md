@@ -38,7 +38,7 @@ Updated 28 December 2026.
 
 1. Before deploying to an existing project, run the **Volunteer celebrations** block in `supabase-schema.sql` through `enable row level security;` in the Supabase SQL Editor. Substitute your table if `SUPABASE_TABLE` differs from `event_registrations`. The three new columns are nullable; existing entries do not need to register again.
 2. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. Only development without these settings uses the ignored `data/registrations.json`; it does not sync to production. Keep this file private.
-3. On staging, check a signup with and without optional fields, then use **Admin > Entries > Dates & poster** to edit an older registration. Reload to verify both dates, the private WebP portrait and consent. No photos or dates are sent to the gallery or Web3Forms.
+3. On staging, check a signup with and without optional fields, then use **Admin > Entries > Edit dates & photo** to edit an older registration. Reload to verify both dates and the private WebP portrait. The public form does not grant poster sharing permission; record it separately in admin. No photos or dates are sent to the gallery or Web3Forms.
 4. Under **Admin > Celebrations**, check the upcoming list (India time), both greetings, orange skyline flag, HD PNG and PDF links. Confirm permission before exporting. Remove the test portrait and withdraw permission; export should be disabled. Nothing is posted automatically. Run `node --test tests/celebrations.test.mjs` with Node 24 for calendar and link checks.
 
 ## Operational limitations

@@ -144,8 +144,9 @@ export default async function AdminPage() {
                   <tr key={record.id || `${record.phone}-${index}`}>
                     <td>{record.name}</td>
                     <td>
-                      <Link className="archive-link" href={{ pathname: "/admin/celebrations", query: { id: record.id } }}>
-                        Dates &amp; poster
+                      <Link className="archive-link" href={{ pathname: "/admin/celebrations", query: { id: record.id } }}
+                        aria-label={`Edit dates and photo for ${record.name}`}>
+                        Edit dates &amp; photo
                       </Link>
                     </td>
                     <td><code>{record.phone}</code></td>
