@@ -11,6 +11,15 @@ create table if not exists public.event_registrations (
 create index if not exists event_registrations_event_id_idx
   on public.event_registrations (event_id);
 
+-- Volunteer celebrations. Safe to run separately on existing registrations.
+alter table public.event_registrations
+  add column if not exists birth_date date,
+  add column if not exists anniversary_date date,
+  add column if not exists celebration jsonb;
+
+revoke all on public.event_registrations from anon, authenticated;
+grant select, insert, update on public.event_registrations to service_role;
+
 alter table public.event_registrations enable row level security;
 
 drop policy if exists "Service role can manage registrations"

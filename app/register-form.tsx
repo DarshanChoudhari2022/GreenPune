@@ -2,7 +2,8 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { RegistrationInput } from "@/lib/registration";
+import { blankCelebration } from "@/lib/celebrations";
+import { CelebrationFields } from "./components/CelebrationFields";
 import type { content, Language } from "@/lib/site-content";
 import { type QuestionItem } from "@/lib/questions-store";
 
@@ -27,6 +28,8 @@ export function RegisterForm({
 }) {
   const [state, setState] = useState<RegisterState>({});
   const [pending, setPending] = useState(false);
+  const [celebration, setCelebration] = useState(blankCelebration);
+  const [preparingPhoto, setPreparingPhoto] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [regCount, setRegCount] = useState<number | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -49,6 +52,7 @@ export function RegisterForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (preparingPhoto || pending) return;
     setPending(true);
     setState({});
     setShowSuccess(false);
@@ -72,12 +76,12 @@ export function RegisterForm({
         phone: String(formData.get("phone") || ""),
         address: String(formData.get("address") || ""),
         website: String(formData.get("website") || ""),
+        celebration,
         answers
       };
 
-      // Add a 15-second timeout to prevent hanging forever
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
+      const timeout = setTimeout(() => controller.abort(), celebration.photo ? 45000 : 15000);
 
       const response = await fetch("/api/register", {
         method: "POST",
@@ -99,6 +103,7 @@ export function RegisterForm({
       } else {
         // Reset form using the ref (safe after await)
         if (form) form.reset();
+        setCelebration(blankCelebration);
         setState({ ok: true, message: copy.success });
         setShowSuccess(true);
         // Fire-and-forget: don't block success UI for count refresh
@@ -241,7 +246,10 @@ export function RegisterForm({
         })}
 
 
-        <button disabled={pending} type="submit">
+        <CelebrationFields value={celebration} onChange={setCelebration} lang={lang}
+          disabled={pending} onPreparing={setPreparingPhoto} errors={state.errors} />
+
+        <button disabled={pending || preparingPhoto} type="submit">
           {pending ? copy.pending : copy.submit}
         </button>
 

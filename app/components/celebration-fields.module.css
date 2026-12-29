@@ -1,0 +1,89 @@
+.fields {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  padding-block: 18px;
+  border-block: 1px solid var(--line);
+  color: #183b2c;
+  font-size: 14px;
+}
+.fields h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 16px;
+  letter-spacing: 0;
+  margin: 0;
+}
+.fields h3 small, .upload p {
+  font-size: 12px;
+  color: #516952;
+  font-weight: 450;
+  margin: 0;
+}
+.dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 12px;
+}
+.dates label {
+  display: grid;
+  gap: 5px;
+  align-content: end;
+  min-width: 0;
+  font-weight: 600;
+}
+.dates input[type="date"] {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  padding: 9px;
+  background: #fff;
+  color: #193528;
+  font: inherit;
+  font-weight: 450;
+  border: 1px solid #b8cfbe;
+  border-radius: 6px;
+  min-height: 44px;
+}
+.upload {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border: 1px dashed #acc8b3;
+  border-radius: 6px;
+  padding: 12px;
+  background: #f8fbf6;
+}
+.upload img { width: 52px; height: 52px; object-fit: cover; border-radius: 50%; }
+.upload .picker {
+  position: relative;
+  display: inline-block;
+  font-weight: 650;
+  color: #14613b;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow: hidden;
+}
+.picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload button { padding: 6px; color: inherit; background: transparent; cursor: pointer; margin-left: auto; }
+.fields .permission {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.5;
+}
+.permission input[type="checkbox"] {
+  appearance: auto;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  accent-color: #15633e;
+  margin: 2px 0;
+}
+.fields :focus-visible, .picker:focus-within { outline: 2px solid #176444; outline-offset: 3px; }
+.fields small[role=alert] { color: #a42b26; }

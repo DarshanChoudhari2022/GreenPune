@@ -1,4 +1,5 @@
 import { listQuestions } from "./questions-store";
+import type { Celebration } from "./celebrations";
 
 export type RegistrationInput = {
   eventId: string;
@@ -8,6 +9,7 @@ export type RegistrationInput = {
   phone: string;
   address: string;
   answers: Record<string, string>;
+  celebration?: Partial<Celebration>;
 };
 
 export async function validateRegistration(

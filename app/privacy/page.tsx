@@ -98,6 +98,7 @@ export default function PrivacyPage() {
               <li><strong>Contact Number (Mobile / WhatsApp):</strong> To communicate gathering locations, timing, emergency instructions on planting day, and post-plantation tree care updates.</li>
               <li><strong>Address / Locality in Pune:</strong> To assign volunteers to nearby plantation sites (e.g. Mahadevwadi, Anandvan, Baner, Katraj).</li>
               <li><strong>Volunteer Preferences:</strong> Answers regarding whether you can bring a native sapling or gardening tools.</li>
+              <li><strong>Optional celebrations:</strong> Birthday, wedding anniversary and portrait are stored with your registration for personalized greetings. They are not added to the public gallery or sent in registration emails. Organizers can share greeting posters with your permission. Contact us below to change your details, remove your photo or withdraw permission.</li>
             </ul>
           </section>
 

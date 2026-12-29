@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { Cake } from "lucide-react";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { getCurrentEvent, listEvents } from "@/lib/event-store";
 import { listRegistrations } from "@/lib/registration-store";
@@ -56,7 +58,7 @@ export default async function AdminPage() {
   }
 
   const [registrations, events, currentEvent, questions, images, funds] = await Promise.all([
-    listRegistrations(),
+    listRegistrations().catch(() => null),
     listEvents(),
     getCurrentEvent(),
     listQuestions(),
@@ -64,10 +66,10 @@ export default async function AdminPage() {
     listFunds(true)
   ]);
 
-  const bringTreeCount = registrations.filter((record) => record.canBringTree === "yes" || record.answers?.canBringTree === "yes").length;
+  const bringTreeCount = registrations?.filter((record) => record.canBringTree === "yes" || record.answers?.canBringTree === "yes").length;
 
   // Sort registrations latest first
-  const sortedRegistrations = [...registrations].sort(
+  const sortedRegistrations = [...(registrations ?? [])].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
 
@@ -89,11 +91,11 @@ export default async function AdminPage() {
       <section className="admin-stats">
         <article>
           <span>Total registrations</span>
-          <strong>{registrations.length}</strong>
+          <strong>{registrations?.length ?? "Unavailable"}</strong>
         </article>
         <article>
           <span>Can bring saplings</span>
-          <strong>{bringTreeCount}</strong>
+          <strong>{bringTreeCount ?? "Unavailable"}</strong>
         </article>
         <article>
           <span>Published events</span>
@@ -117,12 +119,14 @@ export default async function AdminPage() {
             <p className="admin-kicker">Registrations received</p>
             <h2>Entries</h2>
           </div>
+          <Link className="admin-link-button" href="/admin/celebrations"><Cake size={18} />&nbsp; Celebrations</Link>
         </div>
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
               <tr>
                 <th>Name</th>
+                <th>Celebrations</th>
                 <th>Phone</th>
                 <th>Address</th>
                 <th>Event</th>
@@ -133,12 +137,17 @@ export default async function AdminPage() {
             <tbody>
               {sortedRegistrations.length === 0 ? (
                 <tr>
-                  <td colSpan={6}>No registrations yet.</td>
+                  <td colSpan={7}>{registrations ? "No registrations yet." : "Registrations unavailable. Check the Supabase connection."}</td>
                 </tr>
               ) : (
                 sortedRegistrations.map((record, index) => (
                   <tr key={record.id || `${record.phone}-${index}`}>
                     <td>{record.name}</td>
+                    <td>
+                      <Link className="archive-link" href={{ pathname: "/admin/celebrations", query: { id: record.id } }}>
+                        Dates &amp; poster
+                      </Link>
+                    </td>
                     <td><code>{record.phone}</code></td>
                     <td>{record.address}</td>
                     <td><code>{record.eventId}</code></td>
