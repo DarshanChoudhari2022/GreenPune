@@ -14,7 +14,7 @@ const bodyFont = '"Open Sans", "Noto Sans Devanagari", sans-serif';
 const nameFont = '"Montserrat", "Noto Sans Devanagari", sans-serif';
 const displayFont = '"Playfair Display", Georgia, serif';
 
-export type PosterFields = Pick<Celebration, "photo" | "displayName" | "title" | "organization" | "website">;
+export type PosterFields = Pick<Celebration, "photo" | "displayName" | "title" | "organization" | "website" | "coupleNames">;
 
 export async function makePoster(name: string, data: PosterFields, occasion: Occasion): Promise<Poster> {
   const [logo, skyline, flag, photo] = await Promise.all([
@@ -73,37 +73,80 @@ export async function makePoster(name: string, data: PosterFields, occasion: Occ
     ctx.restore();
   }
   line(occasion === "birthday" ? "Birthday" : "Anniversary", 274, 134, "#0b5031", displayFont, "italic 700");
-  ctx.beginPath();
-  ctx.arc(540, 576, 221, 0, Math.PI * 2);
-  ctx.fillStyle = "#7db46c";
-  ctx.fill();
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(540, 576, 212, 0, Math.PI * 2);
-  ctx.clip();
-  const person = data.displayName.trim() || name;
-  if (photo) {
+  const anniversary = occasion === "anniversary";
+  if (photo && anniversary) {
+    // Fit the whole image so a wide couple photo does not lose either person.
+    const scale = Math.min(820 / photo.width, 456 / photo.height);
+    const width = photo.width * scale;
+    const height = photo.height * scale;
+    const x = 540 - width / 2;
+    const y = 575 - height / 2;
+    ctx.beginPath();
+    ctx.roundRect(x - 7, y - 7, width + 14, height + 14, 32);
+    ctx.fillStyle = "#7db46c";
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, 25);
+    ctx.clip();
+    ctx.drawImage(photo, x, y, width, height);
+    ctx.restore();
+  } else if (photo) {
+    ctx.beginPath();
+    ctx.arc(540, 576, 221, 0, Math.PI * 2);
+    ctx.fillStyle = "#7db46c";
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(540, 576, 212, 0, Math.PI * 2);
+    ctx.clip();
     const side = Math.min(photo.width, photo.height);
     ctx.drawImage(photo, (photo.width - side) / 2, (photo.height - side) / 2, side, side, 328, 364, 424, 424);
+    ctx.restore();
   } else {
-    ctx.fillStyle = "#e3f2e5";
-    ctx.fillRect(328, 364, 424, 424);
-    const words = person.trim().split(/\s+/);
-    const initials = [words[0], ...(words.length > 1 ? [words[words.length - 1]] : [])]
-      .map(w => Array.from(w)[0]).join("").toUpperCase();
-    line(initials, 576, 138, "#185638", nameFont);
+    ctx.strokeStyle = "#b7cfae";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(248, 504);
+    ctx.lineTo(446, 504);
+    ctx.moveTo(634, 504);
+    ctx.lineTo(832, 504);
+    ctx.stroke();
+    if (anniversary) {
+      ctx.strokeStyle = "#a77927";
+      ctx.lineWidth = 5;
+      for (const [x, y] of [[523, 499], [557, 511]]) {
+        ctx.beginPath();
+        ctx.arc(x, y, 24, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = "#548657";
+      for (const angle of [-.9, .9]) {
+        ctx.beginPath();
+        ctx.ellipse(540 + angle * 21, 496, 12, 25, angle, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   }
-  ctx.restore();
 
-  const website = websiteUrl(data.website);
-  const extraRows = Number(!!data.organization) + Number(!!website);
-  const nameY = 915 + (2 - extraRows) * 29 - (data.title ? 0 : 24);
-  if (data.title) line(data.title, nameY - 68, 43, "#407521");
-  line(person, nameY, 64, "#123e30", nameFont);
-  if (data.organization) line(data.organization, nameY + 71, 38, "#3e674b", bodyFont, "400");
-  if (website) {
-    line(website.replace(/^https:\/\//, "").replace(/\/$/, ""), nameY + (data.organization ? 132 : 74),
-      39, "#19623c", bodyFont, "700", website, true);
+  if (anniversary) {
+    const nameY = photo ? 886 : 644;
+    line(data.coupleNames || "To the happy couple", nameY, 62, "#123e30", nameFont);
+    line("Wishing you both a lifetime of love,", nameY + 94, 40, "#3e674b", bodyFont, "400");
+    line("laughter, and growing together.", nameY + 147, 40, "#3e674b", bodyFont, "400");
+  } else {
+    const website = websiteUrl(data.website);
+    const extraRows = Number(!!data.organization) + Number(!!website);
+    const nameY = photo ? 915 + (2 - extraRows) * 29 - (data.title ? 0 : 24) : 660;
+    if (data.title) line(data.title, nameY - 68, 43, "#407521");
+    line(data.displayName.trim() || name, nameY, 64, "#123e30", nameFont);
+    if (data.organization) line(data.organization, nameY + 71, 38, "#3e674b", bodyFont, "400");
+    if (website) {
+      line(website.replace(/^https:\/\//, "").replace(/\/$/, ""), nameY + (data.organization ? 132 : 74),
+        39, "#19623c", bodyFont, "700", website, true);
+    }
+    if (!photo) line("Wishing you joy and a wonderful year ahead.", 925, 40, "#3e674b", bodyFont, "400");
   }
   line("greenpune.in", 1292, 42, "#174934", bodyFont, "700", "https://greenpune.in/");
   const png = await new Promise<Blob>((resolve, reject) => {

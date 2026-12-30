@@ -162,13 +162,14 @@ export function Studio({ volunteers, requestedId, requestedOccasion, today }: {
             <h3>Poster details</h3>
             {([
               ["displayName", "Display name", selected.name],
+              ["coupleNames", "Couple names", "First name & second name"],
               ["title", "Title", "युवा उद्योजक"],
               ["organization", "Organization", "Organization name"],
               ["website", "Website", "example.com"]
             ] as const).map(([key, label, placeholder]) => (
               <label key={key} className={styles.input}>
                 {label}
-                <input disabled={saving} name={key} value={details[key]} maxLength={key === "website" ? 150 : 80}
+                <input disabled={saving} name={key} value={details[key]} maxLength={key === "website" ? 150 : key === "coupleNames" ? 120 : 80}
                   placeholder={placeholder} onChange={e => editText(key, e.target.value)} />
                 {errors[key] && <small role="alert">{errors[key]}</small>}
               </label>

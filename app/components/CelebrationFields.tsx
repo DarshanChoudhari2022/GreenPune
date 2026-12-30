@@ -39,23 +39,24 @@ type Props = {
 export function CelebrationFields({ value, onChange, lang, admin, errors, disabled, onPreparing }: Props) {
   const id = useId();
   const mr = lang === "mr";
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [busy, setBusy] = useState<"photo" | "couplePhoto">();
+  const [photoErrors, setPhotoErrors] = useState<Partial<Record<"photo" | "couplePhoto", string>>>({});
   const [today] = useState(() => indiaToday());
   const patch = (fields: Partial<Celebration>) => onChange(previous => ({ ...previous, ...fields }));
-  const photoLabel = value.photo ? (mr ? "फोटो बदला" : "Change photo") : (mr ? "फोटो जोडा" : "Add photo");
   const hint = mr ? "JPG, PNG किंवा WebP, कमाल १२ MB" : "JPG, PNG or WebP, up to 12 MB";
 
-  async function choose(file: File) {
-    setBusy(true);
+  async function choose(field: "photo" | "couplePhoto", file: File) {
+    setBusy(field);
     onPreparing(true);
-    setError("");
+    setPhotoErrors(previous => ({ ...previous, [field]: "" }));
     try {
-      patch({ photo: await resizePortrait(file) });
+      patch({ [field]: await resizePortrait(file) });
     } catch {
-      setError(mr ? "फोटो उघडता आला नाही. दुसरा फोटो निवडा." : "Could not open this photo. Choose another image.");
+      setPhotoErrors(previous => ({
+        ...previous, [field]: mr ? "फोटो उघडता आला नाही. दुसरा फोटो निवडा." : "Could not open this photo. Choose another image."
+      }));
     } finally {
-      setBusy(false);
+      setBusy(undefined);
       onPreparing(false);
     }
   }
@@ -75,33 +76,49 @@ export function CelebrationFields({ value, onChange, lang, admin, errors, disabl
           </label>
         ))}
       </div>
-      <div className={styles.upload}>
-        {value.photo ? <img src={value.photo} alt={mr ? "निवडलेला फोटो" : "Selected portrait"} /> : <Camera size={22} aria-hidden="true" />}
-        <div>
-          <label className={styles.picker}>
-            {busy ? (mr ? "प्रक्रिया सुरू आहे..." : "Preparing photo...") : photoLabel}
-            <input type="file" accept="image/jpeg,image/png,image/webp" disabled={disabled || busy}
-              onChange={e => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (file) void choose(file);
-              }} />
-          </label>
-          <p>{hint}</p>
-        </div>
-        {value.photo && (
-          <button type="button" title={mr ? "फोटो काढा" : "Remove photo"} aria-label={mr ? "फोटो काढा" : "Remove photo"}
-            disabled={disabled || busy} onClick={() => { setError(""); patch({ photo: "" }); }}><X size={18} /></button>
-        )}
-      </div>
-      {(error || errors?.photo) && <small role="alert">{error || errors?.photo}</small>}
-      {admin && (
+      {(["photo", "couplePhoto"] as const).map(field => {
+        const couple = field === "couplePhoto";
+        const label = couple ? (mr ? "जोडप्याचा फोटो" : "Anniversary couple photo") : (mr ? "वाढदिवसाचा फोटो" : "Birthday photo");
+        const remove = couple ? (mr ? "जोडप्याचा फोटो काढा" : "Remove couple photo") : (mr ? "फोटो काढा" : "Remove photo");
+        const error = photoErrors[field] || errors?.[field];
+        return <div key={field}>
+          <div className={styles.upload}>
+            {value[field] ? <img src={value[field]} alt={mr ? label : couple ? "Selected couple photo" : "Selected portrait"} /> :
+              <Camera size={22} aria-hidden="true" />}
+            <div>
+              <label className={styles.picker}>
+                {busy === field ? (mr ? "प्रक्रिया सुरू आहे..." : "Preparing photo...") : label}
+                <input name={field} type="file" accept="image/jpeg,image/png,image/webp" disabled={disabled || !!busy}
+                  onChange={e => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file) void choose(field, file);
+                  }} />
+              </label>
+              <p>{hint}</p>
+            </div>
+            {value[field] && (
+              <button type="button" title={remove} aria-label={remove} disabled={disabled || !!busy}
+                onClick={() => { setPhotoErrors(previous => ({ ...previous, [field]: "" })); patch({ [field]: "" }); }}>
+                <X size={18} />
+              </button>
+            )}
+          </div>
+          {error && <small role="alert">{error}</small>}
+        </div>;
+      })}
+      {admin && <>
         <label className={styles.permission}>
           <input type="checkbox" name="permission" disabled={disabled} checked={value.permission}
             onChange={e => patch({ permission: e.target.checked })} />
-          Volunteer has agreed to sharing personalized greeting posters.
+          Volunteer has agreed to sharing birthday greetings.
         </label>
-      )}
+        <label className={styles.permission}>
+          <input type="checkbox" name="anniversaryPermission" disabled={disabled} checked={value.anniversaryPermission}
+            onChange={e => patch({ anniversaryPermission: e.target.checked })} />
+          Both people have agreed to sharing anniversary greetings.
+        </label>
+      </>}
     </section>
   );
 }

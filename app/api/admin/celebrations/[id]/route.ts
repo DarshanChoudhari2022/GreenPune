@@ -30,7 +30,7 @@ export async function POST(request: Request, { params }: Context) {
     const { id } = await params;
     const current = await getCelebration(id);
     if (!current) return reply({ message: "Registration not found." }, 404);
-    const { data, errors } = await parseCelebration(raw, true, false, current.photo);
+    const { data, errors } = await parseCelebration(raw, true, false, current);
     if (Object.keys(errors).length) return reply({ message: Object.values(errors)[0], errors }, 400);
     await updateCelebration(id, data);
     return reply({ details: data });

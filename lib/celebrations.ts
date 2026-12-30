@@ -4,7 +4,10 @@ export type Celebration = {
   birthDate: string;
   anniversaryDate: string;
   photo: string;
+  couplePhoto: string;
+  coupleNames: string;
   permission: boolean;
+  anniversaryPermission: boolean;
   displayName: string;
   title: string;
   organization: string;
@@ -14,7 +17,8 @@ export type Celebration = {
 };
 
 export const blankCelebration: Celebration = {
-  birthDate: "", anniversaryDate: "", photo: "", permission: false,
+  birthDate: "", anniversaryDate: "", photo: "", couplePhoto: "", coupleNames: "", permission: false,
+  anniversaryPermission: false,
   displayName: "", title: "", organization: "", website: "",
   birthdayCaption: "", anniversaryCaption: ""
 };
@@ -85,6 +89,7 @@ export function celebrationErrors(data: Celebration, marathi = false, today = in
   for (const field of ["displayName", "organization", "title"] as const) {
     if (data[field].length > 80) errors[field] = "Use at most 80 characters.";
   }
+  if (data.coupleNames.length > 120) errors.coupleNames = "Use at most 120 characters for both names.";
   for (const field of ["birthdayCaption", "anniversaryCaption"] as const) {
     if (data[field].length > 1500) errors[field] = "Use at most 1500 characters for a caption.";
   }
@@ -94,9 +99,14 @@ export function celebrationErrors(data: Celebration, marathi = false, today = in
 export function greetingCaption(data: Celebration, name: string, occasion: Occasion) {
   const custom = occasion === "birthday" ? data.birthdayCaption : data.anniversaryCaption;
   if (custom) return custom;
+  if (occasion === "anniversary") return [
+    data.coupleNames ? data.coupleNames + " यांना लग्नाच्या वाढदिवसाच्या हार्दिक शुभेच्छा!" :
+      "तुम्हा दोघांना लग्नाच्या वाढदिवसाच्या हार्दिक शुभेच्छा!",
+    "तुमच्या सहजीवनात प्रेम, आनंद आणि आपुलकी सदैव बहरत राहो!",
+    "ग्रीनपुणे परिवार | https://greenpune.in"
+  ].join("\n\n");
   const person = data.displayName || name;
-  const greeting = occasion === "birthday" ? "वाढदिवसाच्या" : "लग्नाच्या वाढदिवसाच्या";
-  return [person + " यांना " + greeting + " हार्दिक शुभेच्छा!",
+  return [person + " यांना वाढदिवसाच्या हार्दिक शुभेच्छा!",
     "पुणे अधिक हिरवेगार करण्यासाठी तुम्ही दिलेल्या योगदानाबद्दल मनःपूर्वक आभार!",
     "ग्रीनपुणे परिवार | https://greenpune.in", websiteUrl(data.website)].filter(Boolean).join("\n\n");
 }

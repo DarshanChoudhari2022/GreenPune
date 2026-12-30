@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Cake, Copy, Download, FileText, Heart, Share2 } from "lucide-react";
+import { Cake, Copy, Download, FileText, Heart, Image as ImageIcon, ImageOff, Share2 } from "lucide-react";
 import { greetingCaption, type Celebration, type Occasion } from "@/lib/celebrations";
 import { makePoster, posterPdf, type Poster, type PosterFields } from "./poster";
 import "@fontsource/playfair-display/latin-700-italic.css";
@@ -24,19 +24,24 @@ export function Preview({ details, name, initial, saved, saving, onCaption }: {
   saving: boolean; onCaption: (field: "birthdayCaption" | "anniversaryCaption", value: string) => void;
 }) {
   const [occasion, setOccasion] = useState(initial);
+  const [photoMode, setPhotoMode] = useState<Partial<Record<Occasion, boolean>>>({});
   const [render, setRender] = useState<{ poster: Poster; url: string; artwork: PosterFields; occasion: Occasion }>();
   const [failed, setFailed] = useState(false);
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState("");
   const [draft, setDraft] = useState<string>();
   const caption = greetingCaption(details, name, occasion);
-  const { photo, displayName, title, organization, website } = details;
+  const availablePhoto = occasion === "birthday" ? details.photo : details.couplePhoto;
+  const photo = (photoMode[occasion] ?? true) ? availablePhoto : "";
+  const { displayName, title, organization, website, coupleNames } = details;
   // Caption edits should not re-encode a 2160 x 2700 image on each keystroke.
-  const artwork = useMemo(() => ({ photo, displayName, title, organization, website }),
-    [photo, displayName, title, organization, website]);
+  const artwork = useMemo(() => ({ photo, displayName, title, organization, website, coupleNames }),
+    [photo, displayName, title, organization, website, coupleNames]);
   const current = render?.artwork === artwork && render.occasion === occasion;
-  const ready = current && saved && details.permission && !working;
-  const filename = "GreenPune-" + occasion + "-" + (details.displayName || name).replace(/[^\p{L}\p{N}\p{M}]+/gu, "-").slice(0, 80);
+  const permission = occasion === "birthday" ? details.permission : details.anniversaryPermission;
+  const ready = current && saved && permission && !working;
+  const recipient = occasion === "birthday" ? displayName || name : coupleNames || "the happy couple";
+  const filename = "GreenPune-" + occasion + "-" + recipient.replace(/[^\p{L}\p{N}\p{M}]+/gu, "-").slice(0, 80);
 
   useEffect(() => {
     let cancelled = false;
@@ -94,16 +99,23 @@ export function Preview({ details, name, initial, saved, saving, onCaption }: {
         <button aria-pressed={occasion === "birthday"} onClick={() => setOccasion("birthday")}><Cake /> Birthday</button>
         <button aria-pressed={occasion === "anniversary"} onClick={() => setOccasion("anniversary")}><Heart /> Anniversary</button>
       </div>
+      <div className={styles.toggle} role="group" aria-label="Poster layout">
+        <button aria-pressed={!!photo} disabled={!availablePhoto}
+          onClick={() => setPhotoMode(previous => ({ ...previous, [occasion]: true }))}><ImageIcon /> With photo</button>
+        <button aria-pressed={!photo}
+          onClick={() => setPhotoMode(previous => ({ ...previous, [occasion]: false }))}><ImageOff /> No photo</button>
+      </div>
       <div className={styles.paper} aria-busy={!current && !failed}>
         {failed ? <p role="alert">Preview unavailable. Check the photo or reload the page.</p> :
-          render ? <img src={render.url} alt={`GreenPune ${occasion} greeting for ${details.displayName || name}`} /> : "Preparing preview..."}
+          current ? <img src={render.url} alt={`GreenPune ${occasion} greeting for ${recipient}`} /> : "Preparing preview..."}
       </div>
       <div className={styles.actions}>
         <button disabled={!ready} className={styles.primary} onClick={() => exportPoster("png")}><Download /> HD PNG</button>
         <button disabled={!ready} onClick={() => exportPoster("pdf")}><FileText /> PDF</button>
         <button disabled={!ready} onClick={() => exportPoster("share")}><Share2 /> Share</button>
       </div>
-      {!details.permission ? <p>Sharing permission is required to export.</p> : !saved && <p>Save changes before exporting.</p>}
+      {!permission ? <p>{occasion === "anniversary" ? "Both people must agree before sharing." : "Sharing permission is required to export."}</p> :
+        !saved && <p>Save changes before exporting.</p>}
       <div className={styles.captionHead}>
         <label htmlFor="caption">Message caption</label>
         <button disabled={!ready} onClick={() => exportPoster("copy")}><Copy /> Copy</button>

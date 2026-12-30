@@ -87,7 +87,7 @@ export async function hasRegistration(eventId: string, phone: string) {
 
 export async function saveRegistration(record: Omit<RegistrationRecord, "id">, details: Celebration) {
   const db = cloud();
-  const withDetails = !!(details.birthDate || details.anniversaryDate || details.photo || details.permission);
+  const withDetails = !!(details.birthDate || details.anniversaryDate || details.photo || details.couplePhoto || details.permission);
   if (!db) return changeLocal(rows => {
     rows.push({ ...record, id: randomUUID(), celebration: withDetails ? details : undefined });
   });

@@ -81,7 +81,7 @@ export function RegisterForm({
       };
 
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), celebration.photo ? 45000 : 15000);
+      const timeout = setTimeout(() => controller.abort(), celebration.photo || celebration.couplePhoto ? 45000 : 15000);
 
       const response = await fetch("/api/register", {
         method: "POST",

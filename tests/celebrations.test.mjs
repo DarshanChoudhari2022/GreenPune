@@ -49,6 +49,13 @@ test("custom captions stay specific to the volunteer's selected occasion", () =>
   assert.notEqual(greetingCaption(data, "Name", "anniversary"), "Happy birthday!");
 });
 
+test("anniversary captions address both people without borrowing the birthday name", () => {
+  const data = { ...blankCelebration, displayName: "Birthday Name", coupleNames: "Neha & Ajay" };
+  assert.ok(greetingCaption(data, "Volunteer", "anniversary").startsWith("Neha & Ajay"));
+  assert.ok(!greetingCaption({ ...data, coupleNames: "" }, "Volunteer", "anniversary").includes("Birthday Name"));
+  assert.ok(!greetingCaption(data, "Volunteer", "birthday").includes("Neha & Ajay"));
+});
+
 test("monthly reminders include past and upcoming birthdays in date order, without duplicate entries", () => {
   const people = [
     { name: "Leap", phone: "1", birthDate: "2000-02-29" },
